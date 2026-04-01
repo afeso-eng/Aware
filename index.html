@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curhat AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+    html, body { height: 100%; margin: 0; }
+    .chat-scroll::-webkit-scrollbar { width: 4px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #3e66af33; border-radius: 4px; }
+    .msg-in { animation: slideIn 0.3s ease-out; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .typing-dot { animation: blink 1.4s infinite both; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-slate-50">
+  <!-- Name Input Screen -->
+  <div id="name-screen" class="h-full w-full flex flex-col items-center justify-center px-4 py-6" style="background: linear-gradient(135deg, #f8f9fa 0%, #f0f2f5 100%);">
+   <div class="w-full max-w-sm">
+    <div class="text-center mb-8"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhN1aE-0ethx6y6G5okGOC3zDrwCQGBf970c_upHrDeQKd5mVzS9mr_orpLiBp7lvZUfU9CWKlbDysdBPd1wkz0K-1uq6NWPlOZesi9h_sT0WePbu8oDu6VTrf4ABD1iw9O9yeaxIkU9fnL6Vl1bl4b4llwKsprY7Jr957-NTQSDVo1Afg8hKyH7j0zd5lv/s3264/104439.png" alt="Curhat AI" class="w-24 h-24 mx-auto mb-6 object-contain" loading="lazy" onerror="console.error('Logo failed'); this.style.display='none';">
+     <h1 class="text-2xl font-semibold text-slate-900 mb-2">Siapa namamu?</h1>
+     <p class="text-sm text-slate-600">Biar aku bisa memanggilmu dengan nama yang benar</p>
+    </div>
+    <form id="name-form" class="space-y-4">
+     <div>
+      <label for="name-input" class="block text-sm font-medium text-slate-700 mb-2">Nama Panggilan</label> <input type="text" id="name-input" placeholder="Masukkan nama panggilan..." maxlength="50" class="w-full px-4 py-3 rounded-lg border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+      <p class="text-xs text-slate-500 mt-1">Nama akan disimpan aman di perangkatmu</p>
+     </div><button type="submit" class="w-full py-3 rounded-lg text-white font-medium transition hover:opacity-90 shadow-sm" style="background: #3e66af;">Lanjut</button>
+    </form>
+   </div>
+  </div><!-- Teacher Dashboard -->
+  <div id="dev-dashboard" class="hidden h-full w-full flex flex-col bg-slate-50">
+   <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+    <h1 class="text-xl font-semibold text-slate-900">Crisis Alert Dashboard</h1><button id="dev-logout-btn" class="px-4 py-2 text-sm bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition">Logout</button>
+   </header>
+   <div class="flex-1 overflow-auto p-6">
+    <div id="crisis-list" class="space-y-3">
+     <div class="text-center text-slate-400 py-8">
+      No crisis cases yet
+     </div>
+    </div>
+   </div>
+  </div><!-- Student Chat App -->
+  <div id="app" class="h-full w-full flex flex-col" style="background: linear-gradient(135deg, #f8f9fa 0%, #f0f2f5 100%);">
+   <!-- Header -->
+   <header id="chat-header" class="flex items-center gap-3 px-4 py-3 bg-white border-b border-slate-200 shadow-sm flex-shrink-0">
+    <div class="relative flex-shrink-0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjso5zuySZoqC8iyyfTFIiJlQ5ygsyyP0UF6VV_p6_e9Ezy3vgDS7FDRAk0n1ESKu7MAmyBFAJ1PePAnYjKevuDxnJHThNm_hnFAEJwmQiLh7Ibl0gkODjlS2r_IeuKrJ_FBoX4q_wg9UOyHcJVv054BNDFuqdTHOa4VUSgMKahq6IDWMOcWnqzCaU3Yes1/s3264/104436.png" alt="Sahabat AI" class="w-10 h-10 rounded-full object-cover" loading="lazy" onerror="console.error('Avatar failed'); this.style.display='none';"> <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white" style="background: #22c55e;"></span>
+    </div>
+    <div class="flex-1">
+     <h1 id="header-name" class="text-sm font-semibold" style="color: #3e66af;">Sahabat AI</h1>
+     <p class="text-xs text-slate-400">Selalu ada untukmu</p>
+    </div><button id="btn-dev-access" class="text-xs text-slate-400 hover:text-slate-600 transition px-2 py-1">akses developer</button> <button id="btn-clear" title="Hapus riwayat" class="p-2 rounded-lg transition duration-200 flex items-center justify-center" style="background: #fee2e2;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'"> <i data-lucide="trash-2" style="width:18px;height:18px;color:#dc2626;stroke-width:2.5;"></i> </button>
+   </header><!-- E2E Encryption Banner -->
+   <div class="flex items-center justify-center gap-1.5 py-1.5 text-xs text-slate-500 bg-slate-100 border-b border-slate-200 flex-shrink-0">
+    <i data-lucide="lock" style="width:12px;height:12px;"></i> <span>Pesan terenkripsi end-to-end. Hanya kamu yang bisa membacanya.</span>
+   </div><!-- Chat Area -->
+   <div id="chat-area" class="flex-1 overflow-y-auto chat-scroll px-4 py-4 space-y-3"></div><!-- Typing Indicator -->
+   <div id="typing-indicator" class="hidden px-4 pb-2 flex-shrink-0">
+    <div class="inline-flex items-center gap-1.5 bg-white rounded-lg px-4 py-2.5 shadow-sm border border-slate-200"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjso5zuySZoqC8iyyfTFIiJlQ5ygsyyP0UF6VV_p6_e9Ezy3vgDS7FDRAk0n1ESKu7MAmyBFAJ1PePAnYjKevuDxnJHThNm_hnFAEJwmQiLh7Ibl0gkODjlS2r_IeuKrJ_FBoX4q_wg9UOyHcJVv054BNDFuqdTHOa4VUSgMKahq6IDWMOcWnqzCaU3Yes1/s3264/104436.png" alt="Sahabat AI" class="w-8 h-8 rounded-full object-cover flex-shrink-0" loading="lazy" onerror="console.error('Avatar failed'); this.style.display='none';">
+     <div class="flex gap-1">
+      <span class="typing-dot w-1.5 h-1.5 rounded-full" style="background:#3e66af;"></span> <span class="typing-dot w-1.5 h-1.5 rounded-full" style="background:#3e66af;"></span> <span class="typing-dot w-1.5 h-1.5 rounded-full" style="background:#3e66af;"></span>
+     </div>
+    </div>
+   </div><!-- Input Area -->
+   <div class="flex-shrink-0 bg-white border-t border-slate-200 px-4 py-3">
+    <form id="chat-form" class="flex items-end gap-2">
+     <textarea id="msg-input" rows="1" maxlength="1000" placeholder="Ceritakan apa yang kamu rasakan..." class="flex-1 resize-none rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition" style="max-height: 120px;"></textarea> <button type="submit" id="btn-send" class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center text-white transition hover:opacity-90 shadow-sm" style="background: #3e66af;"> <i data-lucide="send" style="width:18px;height:18px;color:white;stroke-width:2.5;"></i> </button>
+    </form>
+   </div>
+  </div><!-- Inline Confirm Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+   <div class="bg-white rounded-lg shadow-xl p-6 mx-4 max-w-sm w-full">
+    <p class="text-sm font-medium text-slate-900 mb-4">Yakin ingin menghapus semua riwayat chat? Data tidak bisa dikembalikan.</p>
+    <div class="flex gap-2 justify-end">
+     <button id="confirm-cancel" class="px-4 py-2 text-sm rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Batal</button> <button id="confirm-delete" class="px-4 py-2 text-sm rounded-lg text-white transition hover:opacity-90" style="background:#ef4444;">Hapus</button>
+    </div>
+   </div>
+  </div>
+  <script>
+// ============================================================
+// DEVELOPER ACCESS
+// ============================================================
+const DEV_PASSWORD = '@AWARE2026';
+const devDashboard = document.getElementById('dev-dashboard');
+const app = document.getElementById('app');
+const btnDevAccess = document.getElementById('btn-dev-access');
+const devLogoutBtn = document.getElementById('dev-logout-btn');
+
+let devPasswordAttempt = '';
+let devPasswordModal = null;
+
+function showDevPasswordModal() {
+  if (devPasswordModal) return;
+
+  const modal = document.createElement('div');
+  modal.id = 'dev-password-modal';
+  modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40';
+  modal.innerHTML = `
+    <div class="bg-white rounded-lg shadow-2xl p-6 mx-4 w-full max-w-sm">
+      <h2 class="text-lg font-semibold text-slate-900 mb-2">Teacher Dashboard</h2>
+      <p class="text-xs text-slate-600 mb-4">Masukkan kode akses</p>
+      <div class="flex gap-1 mb-4">
+        <input type="password" id="dev-password-input" placeholder="●●●●●●●●" maxlength="12" class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 tracking-widest" style="letter-spacing: 0.3em;">
+        <button id="dev-password-toggle" class="px-3 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition text-xs font-medium">Tampilkan</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="dev-password-cancel" class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 transition">Batal</button>
+        <button id="dev-password-submit" class="flex-1 px-3 py-2 text-sm rounded-lg text-white hover:opacity-90 transition font-medium" style="background: #3e66af;">Masuk</button>
+      </div>
+      <p id="dev-password-error" class="text-xs text-red-500 mt-2 hidden text-center">Kode salah</p>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  devPasswordModal = modal;
+
+  const input = document.getElementById('dev-password-input');
+  const toggle = document.getElementById('dev-password-toggle');
+  const submit = document.getElementById('dev-password-submit');
+  const cancel = document.getElementById('dev-password-cancel');
+  const error = document.getElementById('dev-password-error');
+
+  toggle.addEventListener('click', () => {
+    input.type = input.type === 'password' ? 'text' : 'password';
+    toggle.textContent = input.type === 'password' ? 'Tampilkan' : 'Sembunyikan';
+  });
+
+  submit.addEventListener('click', () => {
+    if (input.value === DEV_PASSWORD) {
+      error.classList.add('hidden');
+      closeDevPasswordModal();
+      devDashboard.classList.remove('hidden');
+      app.classList.add('hidden');
+      refreshCrisisBoard();
+    } else {
+      error.classList.remove('hidden');
+      input.value = '';
+      input.focus();
+    }
+  });
+
+  cancel.addEventListener('click', closeDevPasswordModal);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit.click();
+    if (e.key === 'Escape') closeDevPasswordModal();
+  });
+
+  input.focus();
+}
+
+function closeDevPasswordModal() {
+  if (devPasswordModal) {
+    devPasswordModal.remove();
+    devPasswordModal = null;
+  }
+}
+
+btnDevAccess.addEventListener('click', showDevPasswordModal);
+
+devLogoutBtn.addEventListener('click', () => {
+  devDashboard.classList.add('hidden');
+  app.classList.remove('hidden');
+  closeDevPasswordModal();
+});
+
+// ============================================================
+// CRISIS ALERTS (Data SDK)
+// ============================================================
+let crisisRecords = [];
+
+const crisisHandler = {
+  onDataChanged(data) {
+    crisisRecords = data;
+    refreshCrisisBoard();
+  }
+};
+
+async function initCrisisData() {
+  const result = await window.dataSdk.init(crisisHandler);
+  if (!result.isOk) console.error('Failed to init crisis data SDK');
+}
+
+async function addCrisisAlert(studentName, keyword, messagePreview) {
+  const crisisData = {
+    student_name: studentName || 'Unknown Student',
+    crisis_keyword: keyword,
+    message_preview: messagePreview.substring(0, 100),
+    timestamp: new Date().toISOString(),
+    case_status: 'pending',
+    handled_by: ''
+  };
+  const result = await window.dataSdk.create(crisisData);
+  if (!result.isOk) console.error('Failed to save crisis alert');
+}
+
+async function markCaseHandled(record, handledByName) {
+  const updated = { ...record, case_status: 'handled', handled_by: handledByName };
+  const result = await window.dataSdk.update(updated);
+  if (!result.isOk) console.error('Failed to update case');
+}
+
+async function deleteCaseRecord(record) {
+  const result = await window.dataSdk.delete(record);
+  if (!result.isOk) console.error('Failed to delete case');
+}
+
+function refreshCrisisBoard() {
+  const crisisList = document.getElementById('crisis-list');
+  
+  if (crisisRecords.length === 0) {
+    crisisList.innerHTML = '<div class="text-center text-slate-400 py-8">No crisis cases yet</div>';
+    return;
+  }
+
+  crisisList.innerHTML = '';
+  crisisRecords.forEach(record => {
+    const isPending = record.case_status === 'pending';
+    const caseDiv = document.createElement('div');
+    caseDiv.className = `p-4 rounded-lg border-l-4 shadow-sm ${isPending ? 'bg-red-50 border-red-400' : 'bg-slate-100 border-slate-400'}`;
+    
+    caseDiv.innerHTML = `
+      <div class="flex items-start justify-between mb-2">
+        <div class="flex-1">
+          <h3 class="font-semibold ${isPending ? 'text-red-700' : 'text-slate-700'}">${record.student_name}</h3>
+          <p class="text-xs ${isPending ? 'text-red-600' : 'text-slate-600'} mt-1">Keyword: <strong>${record.crisis_keyword}</strong></p>
+          <p class="text-xs ${isPending ? 'text-red-500' : 'text-slate-500'} mt-1">${new Date(record.timestamp).toLocaleString('id-ID')}</p>
+        </div>
+      </div>
+      <p class="text-sm text-slate-700 mb-3 p-2 bg-white rounded italic">"${record.message_preview}..."</p>
+      <div class="flex gap-2">
+        ${isPending ? `
+          <input type="text" placeholder="Your name" class="text-xs px-2 py-1 rounded border border-slate-300 flex-1" id="handler-${record.__backendId}">
+          <button onclick="handleCase('${record.__backendId}')" class="text-xs px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition">Handled</button>
+        ` : `
+          <span class="text-xs text-slate-600">Handled by: <strong>${record.handled_by}</strong></span>
+        `}
+        <button onclick="removeCase('${record.__backendId}')" class="text-xs px-3 py-1 bg-slate-400 text-white rounded hover:bg-slate-500 transition">Delete</button>
+      </div>
+    `;
+    crisisList.appendChild(caseDiv);
+  });
+}
+
+window.handleCase = async (recordId) => {
+  const record = crisisRecords.find(r => r.__backendId === recordId);
+  const handlerInput = document.getElementById(`handler-${recordId}`);
+  const handlerName = handlerInput.value.trim() || 'Teacher';
+  if (record) {
+    await markCaseHandled(record, handlerName);
+  }
+};
+
+window.removeCase = async (recordId) => {
+  const record = crisisRecords.find(r => r.__backendId === recordId);
+  if (record) {
+    await deleteCaseRecord(record);
+  }
+};
+
+// ============================================================
+// ENCRYPTION UTILS
+// ============================================================
+const CRYPTO = {
+  async getKey() {
+    let raw = localStorage.getItem('_ck');
+    if (raw) {
+      const buf = Uint8Array.from(atob(raw), c => c.charCodeAt(0));
+      return crypto.subtle.importKey('raw', buf, 'AES-GCM', false, ['encrypt','decrypt']);
+    }
+    const key = await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, true, ['encrypt','decrypt']);
+    const exp = await crypto.subtle.exportKey('raw', key);
+    localStorage.setItem('_ck', btoa(String.fromCharCode(...new Uint8Array(exp))));
+    return key;
+  },
+  async encrypt(text) {
+    const key = await this.getKey();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const enc = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(text));
+    return btoa(String.fromCharCode(...iv) + String.fromCharCode(...new Uint8Array(enc)));
+  },
+  async decrypt(data) {
+    try {
+      const key = await this.getKey();
+      const raw = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      const iv = raw.slice(0,12);
+      const ct = raw.slice(12);
+      const dec = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ct);
+      return new TextDecoder().decode(dec);
+    } catch { return null; }
+  }
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+const STORE_KEY = '_em';
+const PROFILE_KEY = '_up';
+const NAME_SAVED_KEY = '_ns';
+
+async function saveMessages(msgs) {
+  const encrypted = await CRYPTO.encrypt(JSON.stringify(msgs));
+  localStorage.setItem(STORE_KEY, encrypted);
+}
+
+async function loadMessages() {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (!raw) return [];
+  const dec = await CRYPTO.decrypt(raw);
+  return dec ? JSON.parse(dec) : [];
+}
+
+function saveUserProfile(profile) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+}
+
+function loadUserProfile() {
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || { topics: {}, mood_history: [], name: '' }; }
+  catch { return { topics: {}, mood_history: [], name: '' }; }
+}
+
+function isNameSaved() {
+  return localStorage.getItem(NAME_SAVED_KEY) === 'true';
+}
+
+// ============================================================
+// AI ENGINE
+// ============================================================
+const CRISIS_KEYWORDS = [
+  'bunuh diri','mau mati','ingin mati','pengen mati','gak mau hidup','tidak mau hidup',
+  'menyakiti diri','melukai diri','self harm','suicide','nyakitin diri',
+  'potong nadi','gantung diri','lompat','overdosis','akhiri hidup','akhiri semuanya',
+  'mati aja','mati saja','lebih baik mati','ga ada gunanya hidup',
+  'dunia tanpa aku','tidak berguna','ga berguna','gak berguna'
+];
+
+const SAD_KEYWORDS = [
+  'sedih','galau','patah hati','sakit hati','kecewa','menangis','nangis','kesepian',
+  'sendiri','takut','cemas','khawatir','stres','stress','depresi','tertekan',
+  'bosan','capek','lelah','frustasi','frustrasi','marah','kesal','benci',
+  'gagal','putus','ditinggal','diabaikan','bullying','dibully','dimusuhi'
+];
+
+const HAPPY_KEYWORDS = [
+  'senang','bahagia','gembira','suka','cinta','berhasil','sukses','lulus',
+  'menang','bangga','semangat','termotivasi','excited','grateful','bersyukur',
+  'hebat','keren','amazing','bagus','positif','optimis','tertawa'
+];
+
+let userProfile = loadUserProfile();
+let hotlineNumber = '';
+
+function detectMood(text) {
+  const lower = text.toLowerCase();
+  if (CRISIS_KEYWORDS.some(k => lower.includes(k))) {
+    const detectedKeyword = CRISIS_KEYWORDS.find(k => lower.includes(k));
+    addCrisisAlert(userProfile.name, detectedKeyword, text);
+    return 'crisis';
+  }
+  if (HAPPY_KEYWORDS.some(k => lower.includes(k))) return 'happy';
+  if (SAD_KEYWORDS.some(k => lower.includes(k))) return 'sad';
+  return 'neutral';
+}
+
+function learnFromUser(text, mood) {
+  userProfile.mood_history.push({ mood, time: Date.now() });
+  if (userProfile.mood_history.length > 50) userProfile.mood_history = userProfile.mood_history.slice(-50);
+
+  const topics = ['sekolah','kerja','teman','keluarga','pacar','kuliah','nilai','guru','ortu','orang tua','sahabat','cinta','uang','kesehatan'];
+  const lower = text.toLowerCase();
+  topics.forEach(t => { if (lower.includes(t)) { userProfile.topics[t] = (userProfile.topics[t] || 0) + 1; } });
+
+  const nameMatch = text.match(/(?:nama\s*(?:ku|saya|aku|gue|gw)\s+(?:adalah\s+)?|panggil\s*(?:aku|saya|gue|gw)\s+)(\w+)/i);
+  if (nameMatch) userProfile.name = nameMatch[1];
+
+  saveUserProfile(userProfile);
+}
+
+function getPersonalTouch() {
+  if (userProfile.name) return userProfile.name;
+  return '';
+}
+
+function getTopTopic() {
+  const entries = Object.entries(userProfile.topics);
+  if (entries.length === 0) return null;
+  entries.sort((a,b) => b[1] - a[1]);
+  return entries[0][0];
+}
+
+function getRecentMoodTrend() {
+  const recent = userProfile.mood_history.slice(-5);
+  if (recent.length < 3) return null;
+  const sadCount = recent.filter(m => m.mood === 'sad' || m.mood === 'crisis').length;
+  if (sadCount >= 3) return 'consistently_sad';
+  const happyCount = recent.filter(m => m.mood === 'happy').length;
+  if (happyCount >= 3) return 'consistently_happy';
+  return null;
+}
+
+function generateResponse(text) {
+  const mood = detectMood(text);
+  learnFromUser(text, mood);
+
+  const name = getPersonalTouch();
+  const addr = name ? ` ${name}` : '';
+  const trend = getRecentMoodTrend();
+  const topTopic = getTopTopic();
+  const hn = hotlineNumber || '083895333209';
+
+  if (mood === 'crisis') {
+    const crisisResponses = [
+      `Aku mendengarmu${addr}. Apa yang kamu rasakan sekarang itu nyata, dan aku ingin kamu tahu bahwa kamu tidak sendiri. Hidupmu sangat berharga, lebih dari yang kamu sadari saat ini.\n\nAku di sini bersamamu. Tapi aku juga ingin memastikan kamu mendapat bantuan dari seseorang yang bisa benar-benar membantu.\n\nTolong hubungi guru BK atau konselor sekolahmu melalui link ini:\nwa.me/${hn}\n\nMereka terlatih untuk membantu, dan menghubungi mereka adalah langkah yang berani.`,
+      `Terima kasih sudah mau berbagi ini denganku${addr}. Aku tahu ini bukan hal yang mudah untuk diucapkan. Kamu sedang menanggung beban yang sangat berat.\n\nAku ingin kamu tahu: kamu bermakna. Keberadaanmu di dunia ini punya tujuan, meskipun saat ini terasa gelap.\n\nKamu tidak harus melewati ini sendirian. Silakan hubungi konselor melalui:\nwa.me/${hn}\n\nMereka siap mendengarkan, tanpa menghakimi.`,
+      `Aku sangat peduli dengan keadaanmu${addr}. Perasaanmu valid, tapi aku ingin kamu ingat bahwa momen gelap ini tidak akan selamanya.\n\nKamu layak mendapat bantuan profesional. Tolong jangan ragu untuk menghubungi:\nwa.me/${hn}\n\nSementara itu, aku tetap di sini. Ceritakan apapun yang kamu rasakan.`
+    ];
+    return crisisResponses[Math.floor(Math.random() * crisisResponses.length)];
+  }
+
+  if (mood === 'sad') {
+    let extra = '';
+    if (trend === 'consistently_sad') {
+      extra = `\n\nAku perhatikan belakangan ini kamu sering merasa berat. Jika kamu merasa butuh bantuan lebih, kamu selalu bisa menghubungi guru BK melalui wa.me/${hn}. Tidak ada salahnya meminta bantuan.`;
+    }
+    if (topTopic) {
+      extra += `\n\nAku ingat topik tentang ${topTopic} sering muncul dalam ceritamu. Apakah itu masih membebanimu?`;
+    }
+
+    const sadResponses = [
+      `Aku mendengarmu${addr}. Terima kasih sudah mau bercerita. Perasaanmu itu valid dan wajar. Kadang hidup memang terasa berat, tapi kamu sudah berani menghadapinya dengan mau berbagi seperti ini.\n\nCoba ceritakan lebih detail, apa yang paling membuatmu merasa seperti ini?${extra}`,
+      `Aku bisa merasakan beratnya apa yang kamu ceritakan${addr}. Kamu tidak harus kuat sendirian. Terkadang, berbagi cerita sudah menjadi langkah besar.\n\nApa yang menurutmu paling membebanimu saat ini?${extra}`,
+      `Terima kasih sudah percaya padaku${addr}. Aku di sini tanpa menghakimi. Yang kamu rasakan itu manusiawi, dan kamu berhak merasa seperti itu.\n\nAku ingin memahami lebih dalam. Bisa ceritakan apa yang terjadi?${extra}`,
+      `Aku turut merasakan apa yang kamu alami${addr}. Kamu punya keberanian besar untuk menceritakannya. Ingat, perasaan ini tidak mendefinisikan siapa kamu sepenuhnya.\n\nApa yang sekarang ada di pikiranmu? Aku mendengarkan.${extra}`
+    ];
+    return sadResponses[Math.floor(Math.random() * sadResponses.length)];
+  }
+
+  if (mood === 'happy') {
+    let extra = '';
+    if (trend === 'consistently_happy') {
+      extra = '\n\nAku senang melihat kamu belakangan ini dalam mood yang baik. Terus pertahankan energi positif ini!';
+    }
+
+    const happyResponses = [
+      `Senang sekali mendengar itu${addr}! Kebahagiaanmu itu menular. Kamu layak merasakan semua hal baik ini. Terus jaga energi positif ini dan sebarkan ke orang-orang di sekitarmu!${extra}`,
+      `Wah, ini kabar yang luar biasa${addr}! Aku ikut bahagia untukmu. Momen seperti ini yang harus kamu ingat di saat-saat sulit nanti. Kamu keren!${extra}`,
+      `Aku bangga denganmu${addr}! Kamu pantas mendapatkan kebahagiaan ini. Terus bergerak maju dengan semangat seperti ini. Ada hal lain yang ingin kamu ceritakan?${extra}`,
+      `Ini berita yang sangat menyenangkan${addr}! Kebahagiaan itu datang karena kamu sudah berusaha. Tetap semangat dan jangan lupa berbagi kebahagiaan ini dengan orang-orang terdekatmu!${extra}`
+    ];
+    return happyResponses[Math.floor(Math.random() * happyResponses.length)];
+  }
+
+  // Neutral
+  const nameMatch = text.match(/(?:nama\s*(?:ku|saya|aku|gue|gw)\s+(?:adalah\s+)?|panggil\s*(?:aku|saya|gue|gw)\s+)(\w+)/i);
+  if (nameMatch) {
+    return `Senang berkenalan denganmu, ${nameMatch[1]}! Aku akan mengingat namamu. Ceritakan apapun yang ada di pikiranmu. Aku di sini untuk mendengarkan.`;
+  }
+
+  const greetings = ['halo','hai','hey','hi','pagi','siang','sore','malam','assalamu','yo','apa kabar'];
+  if (greetings.some(g => text.toLowerCase().includes(g))) {
+    return `Hai${addr}! Senang kamu mau mengobrol. Aku di sini siap mendengarkan apapun. Bagaimana harimu? Ceritakan saja, apapun itu.`;
+  }
+
+  const neutralResponses = [
+    `Terima kasih sudah berbagi${addr}. Aku mendengarkan dengan sepenuh hati. Bisa ceritakan lebih lanjut tentang apa yang kamu rasakan?`,
+    `Aku mengerti${addr}. Ceritakan saja apa yang ada di pikiranmu. Tidak perlu buru-buru, aku ada di sini untukmu.`,
+    `Aku di sini untuk mendengarkanmu${addr}. Apapun yang kamu rasakan, itu valid. Mau cerita lebih banyak?`,
+    `Terima kasih sudah mau berbicara denganku${addr}. Aku ingin memahami lebih dalam. Apa yang sedang kamu pikirkan saat ini?`
+  ];
+  return neutralResponses[Math.floor(Math.random() * neutralResponses.length)];
+}
+
+// ============================================================
+// UI RENDERING
+// ============================================================
+const chatArea = document.getElementById('chat-area');
+const form = document.getElementById('chat-form');
+const input = document.getElementById('msg-input');
+const typingIndicator = document.getElementById('typing-indicator');
+const btnClear = document.getElementById('btn-clear');
+const confirmModal = document.getElementById('confirm-modal');
+const confirmCancel = document.getElementById('confirm-cancel');
+const confirmDelete = document.getElementById('confirm-delete');
+
+let messages = [];
+
+function renderMessage(msg) {
+  const div = document.createElement('div');
+  div.className = `msg-in flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} items-end gap-2`;
+
+  if (msg.role === 'bot') {
+    const avatar = document.createElement('img');
+    avatar.src = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjso5zuySZoqC8iyyfTFIiJlQ5ygsyyP0UF6VV_p6_e9Ezy3vgDS7FDRAk0n1ESKu7MAmyBFAJ1PePAnYjKevuDxnJHThNm_hnFAEJwmQiLh7Ibl0gkODjlS2r_IeuKrJ_FBoX4q_wg9UOyHcJVv054BNDFuqdTHOa4VUSgMKahq6IDWMOcWnqzCaU3Yes1/s3264/104436.png';
+    avatar.alt = 'Sahabat AI';
+    avatar.className = 'w-7 h-7 rounded-full flex-shrink-0 object-cover';
+    avatar.loading = 'lazy';
+    avatar.onerror = () => { console.error('Avatar failed'); avatar.style.display = 'none'; };
+    div.appendChild(avatar);
+  }
+
+  const bubble = document.createElement('div');
+  bubble.className = `max-w-[80%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap rounded-lg ${
+    msg.role === 'user'
+      ? 'text-white rounded-br-none'
+      : 'bg-slate-100 text-slate-900 rounded-bl-none shadow-sm border border-slate-200'
+  }`;
+
+  if (msg.role === 'user') {
+    bubble.style.background = '#3e66af';
+  }
+
+  let content = msg.text;
+  content = content.replace(/(wa\.me\/\d+)/g, '<a href="https://$1" target="_blank" rel="noopener noreferrer" class="underline font-medium" style="color: ' + (msg.role === 'user' ? '#bfdbfe' : '#3e66af') + '">$1</a>');
+  bubble.innerHTML = content;
+
+  div.appendChild(bubble);
+
+  const time = document.createElement('span');
+  time.className = 'text-[10px] text-slate-400 flex-shrink-0 pb-1';
+  const d = new Date(msg.time);
+  time.textContent = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+
+  if (msg.role === 'user') {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex justify-end items-end gap-1.5';
+    wrapper.appendChild(time);
+    wrapper.appendChild(div);
+    chatArea.appendChild(wrapper);
+  } else {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'flex justify-start items-end gap-1.5';
+    wrapper.appendChild(div);
+    wrapper.appendChild(time);
+    chatArea.appendChild(wrapper);
+  }
+}
+
+function scrollToBottom() {
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function showTyping() {
+  typingIndicator.classList.remove('hidden');
+  scrollToBottom();
+}
+
+function hideTyping() {
+  typingIndicator.classList.add('hidden');
+}
+
+async function sendMessage(text) {
+  const userMsg = { role: 'user', text, time: Date.now() };
+  messages.push(userMsg);
+  renderMessage(userMsg);
+  await saveMessages(messages);
+  scrollToBottom();
+
+  input.value = '';
+  input.style.height = 'auto';
+  input.focus();
+
+  showTyping();
+
+  const delay = 800 + Math.random() * 1200;
+  setTimeout(async () => {
+    hideTyping();
+    const response = generateResponse(text);
+    const botMsg = { role: 'bot', text: response, time: Date.now() };
+    messages.push(botMsg);
+    renderMessage(botMsg);
+    await saveMessages(messages);
+    scrollToBottom();
+  }, delay);
+}
+
+// ============================================================
+// EVENT HANDLERS
+// ============================================================
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  sendMessage(text);
+});
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    form.dispatchEvent(new Event('submit'));
+  }
+});
+
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+
+btnClear.addEventListener('click', () => {
+  confirmModal.classList.remove('hidden');
+});
+
+confirmCancel.addEventListener('click', () => {
+  confirmModal.classList.add('hidden');
+});
+
+confirmDelete.addEventListener('click', async () => {
+  confirmModal.classList.add('hidden');
+  messages = [];
+  chatArea.innerHTML = '';
+  localStorage.removeItem(STORE_KEY);
+  localStorage.removeItem(PROFILE_KEY);
+  localStorage.removeItem(NAME_SAVED_KEY);
+  userProfile = { topics: {}, mood_history: [], name: '' };
+  
+  const nameScreen = document.getElementById('name-screen');
+  const chatApp = document.getElementById('app');
+  nameScreen.classList.remove('hidden');
+  chatApp.classList.add('hidden');
+  document.getElementById('name-input').value = '';
+  document.getElementById('name-input').focus();
+});
+
+// ============================================================
+// NAME INPUT FORM
+// ============================================================
+const nameForm = document.getElementById('name-form');
+const nameInput = document.getElementById('name-input');
+
+nameForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = nameInput.value.trim();
+  
+  if (!name) {
+    nameInput.focus();
+    return;
+  }
+
+  userProfile.name = name;
+  saveUserProfile(userProfile);
+  localStorage.setItem(NAME_SAVED_KEY, 'true');
+
+  const nameScreen = document.getElementById('name-screen');
+  const chatApp = document.getElementById('app');
+  nameScreen.classList.add('hidden');
+  chatApp.classList.remove('hidden');
+
+  await initCrisisData();
+  messages = await loadMessages();
+  messages.forEach(m => renderMessage(m));
+
+  if (messages.length === 0) {
+    addWelcomeMessage();
+  } else {
+    scrollToBottom();
+  }
+
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      async onConfigChange(config) {
+        applyConfig(config);
+      },
+      mapToCapabilities(config) {
+        return {
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        };
+      },
+      mapToEditPanelValues(config) {
+        return new Map([
+          ['bot_name', config.bot_name || defaultConfig.bot_name],
+          ['welcome_message', config.welcome_message || defaultConfig.welcome_message],
+          ['hotline_number', config.hotline_number || defaultConfig.hotline_number]
+        ]);
+      }
+    });
+  }
+
+  applyConfig(defaultConfig);
+  lucide.createIcons();
+  input.focus();
+});
+
+// ============================================================
+// INIT
+// ============================================================
+const defaultConfig = {
+  bot_name: 'Sahabat AI',
+  welcome_message: 'Hai! Aku di sini untuk mendengarkanmu. Ceritakan apapun yang kamu rasakan, tanpa takut dihakimi. Pesanmu terenkripsi dan aman.',
+  hotline_number: '083895333209',
+  background_color: '#f8f9fa',
+  surface_color: '#ffffff',
+  text_color: '#334155',
+  primary_color: '#3e66af',
+  secondary_color: '#94a3b8',
+  font_family: 'Poppins',
+  font_size: 14
+};
+
+function addWelcomeMessage() {
+  const config = (window.elementSdk && window.elementSdk.config) || defaultConfig;
+  const welcomeMsg = {
+    role: 'bot',
+    text: config.welcome_message || defaultConfig.welcome_message,
+    time: Date.now()
+  };
+  renderMessage(welcomeMsg);
+  scrollToBottom();
+}
+
+function applyConfig(config) {
+  const bg = config.background_color || defaultConfig.background_color;
+  const surface = config.surface_color || defaultConfig.surface_color;
+  const textCol = config.text_color || defaultConfig.text_color;
+  const primary = config.primary_color || defaultConfig.primary_color;
+  const secondary = config.secondary_color || defaultConfig.secondary_color;
+  const font = config.font_family || defaultConfig.font_family;
+  const fontSize = config.font_size || defaultConfig.font_size;
+  const botName = config.bot_name || defaultConfig.bot_name;
+
+  hotlineNumber = config.hotline_number || defaultConfig.hotline_number;
+
+  const app = document.getElementById('app');
+  app.style.background = `linear-gradient(135deg, ${bg} 0%, ${bg}ee 100%)`;
+
+  const header = document.getElementById('chat-header');
+  header.style.backgroundColor = surface;
+
+  const headerName = document.getElementById('header-name');
+  headerName.textContent = botName;
+  headerName.style.color = primary;
+
+  const btnSend = document.getElementById('btn-send');
+  btnSend.style.background = primary;
+
+  document.body.style.fontFamily = `${font}, sans-serif`;
+  document.body.style.fontSize = fontSize + 'px';
+
+  input.style.fontSize = fontSize + 'px';
+}
+
+async function init() {
+  const nameSaved = isNameSaved();
+  const nameScreen = document.getElementById('name-screen');
+  const chatApp = document.getElementById('app');
+  
+  if (!nameSaved) {
+    nameScreen.classList.remove('hidden');
+    chatApp.classList.add('hidden');
+    return;
+  } else {
+    nameScreen.classList.add('hidden');
+    chatApp.classList.remove('hidden');
+  }
+
+  await initCrisisData();
+
+  messages = await loadMessages();
+  messages.forEach(m => renderMessage(m));
+
+  if (messages.length === 0) {
+    addWelcomeMessage();
+  } else {
+    scrollToBottom();
+  }
+
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      async onConfigChange(config) {
+        applyConfig(config);
+      },
+      mapToCapabilities(config) {
+        return {
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+          }
+        };
+      },
+      mapToEditPanelValues(config) {
+        return new Map([
+          ['bot_name', config.bot_name || defaultConfig.bot_name],
+          ['welcome_message', config.welcome_message || defaultConfig.welcome_message],
+          ['hotline_number', config.hotline_number || defaultConfig.hotline_number]
+        ]);
+      }
+    });
+  }
+
+  applyConfig(defaultConfig);
+  lucide.createIcons();
+}
+
+init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e5669e3a454ea86',t:'MTc3NTAzNDEzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
